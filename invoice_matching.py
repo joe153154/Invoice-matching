@@ -1,5 +1,4 @@
 import requests
-import pandas as pd
 from bs4 import BeautifulSoup
 
 
@@ -21,32 +20,15 @@ def fetch_html_content(url):
         print(f"Request Error: {e}")
         return None
 
-
-def check_jackpot(number, jackpot_numbers):
-    """根據輸入號碼比對中獎結果。"""
-    prize = "銘謝惠顧!"
-
-    for jackpot_number in jackpot_numbers:
-        if number == jackpot_number:
-            prize = "恭喜! 對中頭獎 20 萬元！"
-            break
-        elif number[-7:] == jackpot_number[-7:]:
-            prize = "恭喜! 對中二獎 4 萬元！"
-            break
-        elif number[-6:] == jackpot_number[-6:]:
-            prize = "恭喜! 對中三獎 1 萬元！"
-            break
-        elif number[-5:] == jackpot_number[-5:]:
-            prize = "恭喜! 對中四獎 4 千元！"
-            break
-        elif number[-4:] == jackpot_number[-4:]:
-            prize = "恭喜! 對中五獎 1 千元！"
-            break
-        elif number[-3:] == jackpot_number[-3:]:
-            prize = "恭喜! 對中六獎 2 百元！"
-            break
-
-    print(prize)
+def match_digits(number, jp, digits):
+    jp_number = {8:"頭獎 20 萬元", 7:"二獎 4 萬元", 6:"三獎 1 萬元", 5:"四獎 4 千元", 4:"五獎 1 千元", 3:"六獎 2 百元"}
+    if digits >= 3:
+        if number[-digits:] == jp[-digits:]:
+            return f"頭獎號碼為:{jp}，與此組號碼比對:對中{digits}位號碼，恭喜獲得{jp_number[digits]}！"
+        else:
+            return match_digits(number, jp, digits-1)
+    else:
+        return f"頭獎號碼為:{jp}，與此組號碼比對:銘謝惠顧!"
 
 
 def parse_jackpot_numbers(soup):
@@ -86,7 +68,10 @@ def main():
         elif invoice_number == special_prize_number:
             print("恭喜! 對中特獎 200 萬元！")
         else:
-            check_jackpot(invoice_number, jackpot_numbers)
+            for jackpot_number in jackpot_numbers:
+                result = match_digits(invoice_number, jackpot_number, 8)
+                print(result)
+
         yes_no = input("還有發票要對嗎(有/沒有):")
         if yes_no == "有":
             t = 1
